@@ -16,4 +16,9 @@ async def on_ready():
     print(f"Бот {bot.user} онлайн!")
 
 
+@bot.slash_command(description="Перевірити затримку бота", guild_ids=[GUILD_ID])
+async def ping(interaction: nextcord.Interaction):
+    await interaction.response.send_message(f"Pong! {round(bot.latency * 1000)} мс")
+
+
 bot.run(TOKEN)
