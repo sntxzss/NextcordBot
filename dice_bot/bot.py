@@ -1,4 +1,5 @@
 import os
+import random
 
 import nextcord
 from dotenv import load_dotenv
@@ -28,6 +29,16 @@ async def about(interaction: nextcord.Interaction):
         "Автор: sntxzss\n"
         "Вміє: /ping — показує затримку, /about — розповідає про себе."
     )
+
+
+@bot.slash_command(description="Кинути кубик", guild_ids=[GUILD_ID])
+async def roll(
+    interaction: nextcord.Interaction,
+    sides: int = nextcord.SlashOption(
+        description="Кількість граней", min_value=2, max_value=100,
+        default=6, required=False),
+):
+    await interaction.response.send_message(f"Випало: {random.randint(1, sides)}")
 
 
 bot.run(TOKEN)
