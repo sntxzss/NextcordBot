@@ -52,7 +52,10 @@ async def choose(
     interaction: nextcord.Interaction,
     options: str = nextcord.SlashOption(description="Варіанти через кому"),
 ):
-    variants = [v.strip() for v in options.split(",")]
+    variants = [v.strip() for v in options.split(",") if v.strip()]
+    if len(variants) < 2:
+        await interaction.response.send_message("Дай хоча б два варіанти через кому")
+        return
     await interaction.response.send_message(f"Я вибираю: {random.choice(variants)}")
 
 
