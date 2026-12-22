@@ -37,8 +37,12 @@ async def roll(
     sides: int = nextcord.SlashOption(
         description="Кількість граней", min_value=2, max_value=100,
         default=6, required=False),
+    count: int = nextcord.SlashOption(
+        description="Кількість кубиків", min_value=1, max_value=10,
+        default=1, required=False),
 ):
-    await interaction.response.send_message(f"Випало: {random.randint(1, sides)}")
+    rolls = [random.randint(1, sides) for _ in range(count)]
+    await interaction.response.send_message(f"Випало: {', '.join(map(str, rolls))}")
 
 
 bot.run(TOKEN)
