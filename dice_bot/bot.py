@@ -47,4 +47,13 @@ async def roll(
     )
 
 
+@bot.slash_command(description="Вибрати випадковий варіант", guild_ids=[GUILD_ID])
+async def choose(
+    interaction: nextcord.Interaction,
+    options: str = nextcord.SlashOption(description="Варіанти через кому"),
+):
+    variants = [v.strip() for v in options.split(",")]
+    await interaction.response.send_message(f"Я вибираю: {random.choice(variants)}")
+
+
 bot.run(TOKEN)
