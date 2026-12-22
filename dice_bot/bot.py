@@ -59,4 +59,16 @@ async def choose(
     await interaction.response.send_message(f"Я вибираю: {random.choice(variants)}")
 
 
+@bot.slash_command(description="Підкинути монетку", guild_ids=[GUILD_ID])
+async def coin(
+    interaction: nextcord.Interaction,
+    guess: str = nextcord.SlashOption(
+        description="Твоя ставка", choices={"Орел": "heads", "Решка": "tails"}),
+):
+    result = random.choice(["heads", "tails"])
+    names = {"heads": "Орел", "tails": "Решка"}
+    verdict = "Ти вгадав! 🎉" if guess == result else "Не вгадав 😅"
+    await interaction.response.send_message(f"Випало: {names[result]}. {verdict}")
+
+
 bot.run(TOKEN)
