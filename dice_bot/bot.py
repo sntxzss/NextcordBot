@@ -42,7 +42,9 @@ async def roll(
         default=1, required=False),
 ):
     rolls = [random.randint(1, sides) for _ in range(count)]
-    await interaction.response.send_message(f"Випало: {', '.join(map(str, rolls))}")
+    await interaction.response.send_message(
+        f"Кубики: {', '.join(map(str, rolls))} | Сума: {sum(rolls)}"
+    )
 
 
 bot.run(TOKEN)
