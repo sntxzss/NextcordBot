@@ -35,7 +35,7 @@ async def profile(
     embed.set_thumbnail(url=member.display_avatar.url)
     embed.add_field(name="Приєднався", value=member.joined_at.strftime("%d.%m.%Y"))
     embed.add_field(name="ID", value=member.id)
-    embed.add_field(name="Ролі", value=", ".join(roles), inline=False)
+    embed.add_field(name="Ролі", value=", ".join(roles) or "немає", inline=False)
     await interaction.response.send_message(embed=embed)
 
 
