@@ -30,7 +30,9 @@ async def profile(
         description="Учасник", required=False, default=None),
 ):
     member = member or interaction.user
-    await interaction.response.send_message(member.display_name)
+    embed = nextcord.Embed(title=member.display_name)
+    embed.set_thumbnail(url=member.display_avatar.url)
+    await interaction.response.send_message(embed=embed)
 
 
 bot.run(TOKEN)
