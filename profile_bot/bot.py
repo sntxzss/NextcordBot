@@ -47,6 +47,8 @@ async def serverinfo(interaction: nextcord.Interaction):
     embed = nextcord.Embed(title=guild.name)
     embed.add_field(name="Учасників", value=guild.member_count)
     embed.add_field(name="Створено", value=guild.created_at.strftime("%d.%m.%Y"))
+    if guild.icon is not None:
+        embed.set_thumbnail(url=guild.icon.url)
     await interaction.response.send_message(embed=embed)
 
 
