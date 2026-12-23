@@ -28,6 +28,8 @@ async def profile(
     interaction: nextcord.Interaction,
     member: nextcord.Member = nextcord.SlashOption(
         description="Учасник", required=False, default=None),
+    private: bool = nextcord.SlashOption(
+        description="Показати лише мені", required=False, default=False),
 ):
     member = member or interaction.user
     roles = [r.name for r in member.roles if r.name != "@everyone"]
@@ -36,7 +38,7 @@ async def profile(
     embed.add_field(name="Приєднався", value=member.joined_at.strftime("%d.%m.%Y"))
     embed.add_field(name="ID", value=member.id)
     embed.add_field(name="Ролі", value=", ".join(roles) or "немає", inline=False)
-    await interaction.response.send_message(embed=embed)
+    await interaction.response.send_message(embed=embed, ephemeral=private)
 
 
 bot.run(TOKEN)
