@@ -41,4 +41,13 @@ async def profile(
     await interaction.response.send_message(embed=embed, ephemeral=private)
 
 
+@bot.slash_command(description="Картка сервера", guild_ids=[GUILD_ID])
+async def serverinfo(interaction: nextcord.Interaction):
+    guild = interaction.guild
+    embed = nextcord.Embed(title=guild.name)
+    embed.add_field(name="Учасників", value=guild.member_count)
+    embed.add_field(name="Створено", value=guild.created_at.strftime("%d.%m.%Y"))
+    await interaction.response.send_message(embed=embed)
+
+
 bot.run(TOKEN)
