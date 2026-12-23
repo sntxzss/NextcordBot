@@ -30,10 +30,12 @@ async def profile(
         description="Учасник", required=False, default=None),
 ):
     member = member or interaction.user
+    roles = [r.name for r in member.roles if r.name != "@everyone"]
     embed = nextcord.Embed(title=member.display_name)
     embed.set_thumbnail(url=member.display_avatar.url)
     embed.add_field(name="Приєднався", value=member.joined_at.strftime("%d.%m.%Y"))
     embed.add_field(name="ID", value=member.id)
+    embed.add_field(name="Ролі", value=", ".join(roles), inline=False)
     await interaction.response.send_message(embed=embed)
 
 
