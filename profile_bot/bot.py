@@ -32,6 +32,8 @@ async def profile(
     member = member or interaction.user
     embed = nextcord.Embed(title=member.display_name)
     embed.set_thumbnail(url=member.display_avatar.url)
+    embed.add_field(name="Приєднався", value=member.joined_at.strftime("%d.%m.%Y"))
+    embed.add_field(name="ID", value=member.id)
     await interaction.response.send_message(embed=embed)
 
 
