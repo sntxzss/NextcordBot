@@ -23,4 +23,14 @@ async def ping(interaction: nextcord.Interaction):
     await interaction.response.send_message(f"Pong! {round(bot.latency * 1000)} мс")
 
 
+@bot.slash_command(description="Картка учасника", guild_ids=[GUILD_ID])
+async def profile(
+    interaction: nextcord.Interaction,
+    member: nextcord.Member = nextcord.SlashOption(
+        description="Учасник", required=False, default=None),
+):
+    member = member or interaction.user
+    await interaction.response.send_message(member.display_name)
+
+
 bot.run(TOKEN)
