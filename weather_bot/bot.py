@@ -38,12 +38,17 @@ async def weather(
 ):
     await interaction.response.defer()
     latitude, longitude = CITIES[city]
-    async with httpx.AsyncClient() as client:
-        r = await client.get(API_URL, params={
-            "latitude": latitude,
-            "longitude": longitude,
-            "current": "temperature_2m,wind_speed_10m",
-        })
+    try:
+        async with httpx.AsyncClient() as client:
+            r = await client.get(API_URL, params={
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": "temperature_2m,wind_speed_10m",
+            })
+        r.raise_for_status()
+    except httpx.HTTPError:
+        await interaction.followup.send("Не вдалося отримати погоду", ephemeral=True)
+        return
     current = r.json()["current"]
     embed = nextcord.Embed(title=f"Погода: {city}")
     embed.add_field(name="Температура", value=f"{current['temperature_2m']} °C")
