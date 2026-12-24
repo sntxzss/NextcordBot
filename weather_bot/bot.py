@@ -1,5 +1,6 @@
 import os
 
+import httpx
 import nextcord
 from dotenv import load_dotenv
 from nextcord.ext import commands
@@ -8,6 +9,7 @@ load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = int(os.getenv("GUILD_ID"))
 
+API_URL = "https://api.open-meteo.com/v1/forecast"
 CITIES = {
     "Київ": (50.45, 30.52),
     "Львів": (49.84, 24.03),
@@ -34,7 +36,19 @@ async def weather(
     interaction: nextcord.Interaction,
     city: str = nextcord.SlashOption(description="Місто", choices=list(CITIES)),
 ):
-    await interaction.response.send_message(city)
+    await interaction.response.defer()
+    latitude, longitude = CITIES[city]
+    async with httpx.AsyncClient() as client:
+        r = await client.get(API_URL, params={
+            "latitude": latitude,
+            "longitude": longitude,
+            "current": "temperature_2m,wind_speed_10m",
+        })
+    current = r.json()["current"]
+    embed = nextcord.Embed(title=f"Погода: {city}")
+    embed.add_field(name="Температура", value=f"{current['temperature_2m']} °C")
+    embed.add_field(name="Вітер", value=f"{current['wind_speed_10m']} км/год")
+    await interaction.followup.send(embed=embed)
 
 
 bot.run(TOKEN)
