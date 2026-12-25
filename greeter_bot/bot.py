@@ -1,0 +1,17 @@
+import os
+
+import nextcord
+from dotenv import load_dotenv
+from nextcord.ext import commands
+
+load_dotenv()
+TOKEN = os.getenv("DISCORD_TOKEN")
+GUILD_ID = int(os.getenv("GUILD_ID"))
+
+intents = nextcord.Intents.default()
+intents.members = True
+intents.message_content = True
+bot = commands.Bot(intents=intents)
+
+
+bot.run(TOKEN)
