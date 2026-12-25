@@ -26,4 +26,13 @@ async def on_member_join(member: nextcord.Member):
         await channel.send(f"Ласкаво просимо, {member.mention}!")
 
 
+@bot.event
+async def on_message(message: nextcord.Message):
+    if message.author.bot:
+        return
+    text = message.content.lower()
+    if "привіт" in text or "hello" in text:
+        await message.add_reaction("👋")
+
+
 bot.run(TOKEN)
