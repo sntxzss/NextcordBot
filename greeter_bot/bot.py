@@ -46,4 +46,9 @@ async def greetings(interaction: nextcord.Interaction):
     await interaction.response.send_message(f"Усього привітань: {total}, твоїх: {mine}")
 
 
+@bot.event
+async def on_member_remove(member: nextcord.Member):
+    print(f"{member} вийшов із сервера {member.guild}")
+
+
 bot.run(TOKEN)
