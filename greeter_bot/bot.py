@@ -19,4 +19,11 @@ async def on_ready():
     print(f"Бот {bot.user} онлайн! Серверів: {len(bot.guilds)}")
 
 
+@bot.event
+async def on_member_join(member: nextcord.Member):
+    channel = member.guild.system_channel
+    if channel is not None:
+        await channel.send(f"Ласкаво просимо, {member.mention}!")
+
+
 bot.run(TOKEN)
