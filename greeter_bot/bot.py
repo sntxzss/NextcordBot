@@ -13,6 +13,8 @@ intents.members = True
 intents.message_content = True
 bot = commands.Bot(intents=intents)
 
+greetings_count = {}  # id користувача -> кількість привітань
+
 
 @bot.event
 async def on_ready():
@@ -32,7 +34,16 @@ async def on_message(message: nextcord.Message):
         return
     text = message.content.lower()
     if "привіт" in text or "hello" in text:
+        user_id = message.author.id
+        greetings_count[user_id] = greetings_count.get(user_id, 0) + 1
         await message.add_reaction("👋")
+
+
+@bot.slash_command(description="Скільки разів вітались у чаті", guild_ids=[GUILD_ID])
+async def greetings(interaction: nextcord.Interaction):
+    total = sum(greetings_count.values())
+    mine = greetings_count.get(interaction.user.id, 0)
+    await interaction.response.send_message(f"Усього привітань: {total}, твоїх: {mine}")
 
 
 bot.run(TOKEN)
