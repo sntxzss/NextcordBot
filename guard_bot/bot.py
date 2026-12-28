@@ -19,6 +19,13 @@ coins = {}  # id користувача -> монети
 last_daily = {}  # id користувача -> час останнього /daily
 
 
+def seconds_left(user_id: int, store: dict[int, float], cooldown: float) -> float:
+    """Скільки секунд лишилось чекати; 0.0, якщо вже можна."""
+    if user_id not in store:
+        return 0.0
+    return max(0.0, cooldown - (time.monotonic() - store[user_id]))
+
+
 @bot.event
 async def on_ready():
     print(f"Бот {bot.user} онлайн!")
@@ -107,13 +114,12 @@ async def clear(
 @bot.slash_command(description="Отримати 10 монет", guild_ids=[GUILD_ID])
 async def daily(interaction: nextcord.Interaction):
     user_id = interaction.user.id
-    now = time.monotonic()
-    if user_id in last_daily and now - last_daily[user_id] < DAILY_COOLDOWN:
-        left = DAILY_COOLDOWN - (now - last_daily[user_id])
+    left = seconds_left(user_id, last_daily, DAILY_COOLDOWN)
+    if left > 0:
         await interaction.response.send_message(
             f"Зачекай ще {math.ceil(left)} с", ephemeral=True)
         return
-    last_daily[user_id] = now
+    last_daily[user_id] = time.monotonic()
     coins[user_id] = coins.get(user_id, 0) + 10
     await interaction.response.send_message(f"+10 монет! Усього: {coins[user_id]}")
 
