@@ -1,5 +1,7 @@
+import math
 import os
 import random
+import time
 
 import nextcord
 from dotenv import load_dotenv
@@ -9,7 +11,12 @@ load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = int(os.getenv("GUILD_ID"))
 
+DAILY_COOLDOWN = 60  # секунд
+
 bot = commands.Bot()
+
+coins = {}  # id користувача -> монети
+last_daily = {}  # id користувача -> час останнього /daily
 
 
 @bot.event
@@ -27,7 +34,7 @@ async def about(interaction: nextcord.Interaction):
     await interaction.response.send_message(
         "🛡️ Guard Bot — Dice Bot з обробкою помилок та обмеженнями.\n"
         "Автор: sntxzss\n"
-        "Вміє: /roll, /choose, /coin, /ping, /boom, /clear."
+        "Вміє: /roll, /choose, /coin, /ping, /boom, /clear, /daily."
     )
 
 
@@ -95,6 +102,20 @@ async def clear(
     await interaction.response.defer(ephemeral=True)
     deleted = await interaction.channel.purge(limit=amount)
     await interaction.followup.send(f"Видалено {len(deleted)}", ephemeral=True)
+
+
+@bot.slash_command(description="Отримати 10 монет", guild_ids=[GUILD_ID])
+async def daily(interaction: nextcord.Interaction):
+    user_id = interaction.user.id
+    now = time.monotonic()
+    if user_id in last_daily and now - last_daily[user_id] < DAILY_COOLDOWN:
+        left = DAILY_COOLDOWN - (now - last_daily[user_id])
+        await interaction.response.send_message(
+            f"Зачекай ще {math.ceil(left)} с", ephemeral=True)
+        return
+    last_daily[user_id] = now
+    coins[user_id] = coins.get(user_id, 0) + 10
+    await interaction.response.send_message(f"+10 монет! Усього: {coins[user_id]}")
 
 
 bot.run(TOKEN)
