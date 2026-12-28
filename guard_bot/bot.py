@@ -3,7 +3,7 @@ import random
 
 import nextcord
 from dotenv import load_dotenv
-from nextcord.ext import commands
+from nextcord.ext import application_checks, commands
 
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
@@ -27,7 +27,7 @@ async def about(interaction: nextcord.Interaction):
     await interaction.response.send_message(
         "🛡️ Guard Bot — Dice Bot з обробкою помилок та обмеженнями.\n"
         "Автор: sntxzss\n"
-        "Вміє: /roll, /choose, /coin, /ping, /boom."
+        "Вміє: /roll, /choose, /coin, /ping, /boom, /clear."
     )
 
 
@@ -73,6 +73,9 @@ async def coin(
 
 @bot.event
 async def on_application_command_error(interaction: nextcord.Interaction, error: Exception):
+    if isinstance(error, application_checks.ApplicationMissingPermissions):
+        await interaction.send("Немає прав", ephemeral=True)
+        return
     print(repr(getattr(error, "original", error)))
     await interaction.send("Щось пішло не так 😕", ephemeral=True)
 
@@ -80,6 +83,18 @@ async def on_application_command_error(interaction: nextcord.Interaction, error:
 @bot.slash_command(description="Навмисна помилка для перевірки", guild_ids=[GUILD_ID])
 async def boom(interaction: nextcord.Interaction):
     raise ValueError("тест")
+
+
+@bot.slash_command(description="Видалити останні повідомлення", guild_ids=[GUILD_ID])
+@application_checks.has_permissions(manage_messages=True)
+async def clear(
+    interaction: nextcord.Interaction,
+    amount: int = nextcord.SlashOption(
+        description="Скільки повідомлень", min_value=1, max_value=20),
+):
+    await interaction.response.defer(ephemeral=True)
+    deleted = await interaction.channel.purge(limit=amount)
+    await interaction.followup.send(f"Видалено {len(deleted)}", ephemeral=True)
 
 
 bot.run(TOKEN)
