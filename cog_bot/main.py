@@ -16,4 +16,6 @@ async def on_ready():
     print(f"Бот {bot.user} онлайн!")
 
 
+bot.load_extension("cogs.dice")
+
 bot.run(os.getenv("DISCORD_TOKEN"))
