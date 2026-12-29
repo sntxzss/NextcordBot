@@ -17,5 +17,6 @@ async def on_ready():
 
 
 bot.load_extension("cogs.dice")
+bot.load_extension("cogs.profile")
 
 bot.run(os.getenv("DISCORD_TOKEN"))
