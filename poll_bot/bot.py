@@ -21,6 +21,16 @@ class PollView(nextcord.ui.View):
     def text(self) -> str:
         return f"{self.question}\nТак: {self.yes} | Ні: {self.no}"
 
+    @nextcord.ui.button(label="Так", style=nextcord.ButtonStyle.green)
+    async def vote_yes(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
+        self.yes += 1
+        await interaction.response.edit_message(content=self.text(), view=self)
+
+    @nextcord.ui.button(label="Ні", style=nextcord.ButtonStyle.red)
+    async def vote_no(self, button: nextcord.ui.Button, interaction: nextcord.Interaction):
+        self.no += 1
+        await interaction.response.edit_message(content=self.text(), view=self)
+
 
 @bot.event
 async def on_ready():
