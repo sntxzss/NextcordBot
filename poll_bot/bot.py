@@ -11,6 +11,17 @@ GUILD_ID = int(os.getenv("GUILD_ID"))
 bot = commands.Bot()
 
 
+class PollView(nextcord.ui.View):
+    def __init__(self, question: str):
+        super().__init__(timeout=60)
+        self.question = question
+        self.yes = 0
+        self.no = 0
+
+    def text(self) -> str:
+        return f"{self.question}\nТак: {self.yes} | Ні: {self.no}"
+
+
 @bot.event
 async def on_ready():
     print(f"Бот {bot.user} онлайн!")
