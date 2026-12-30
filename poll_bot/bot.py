@@ -18,6 +18,7 @@ class PollView(nextcord.ui.View):
         self.yes = 0
         self.no = 0
         self.voters = set()
+        self.message = None
 
     def text(self) -> str:
         return f"{self.question}\nТак: {self.yes} | Ні: {self.no}"
@@ -44,6 +45,11 @@ class PollView(nextcord.ui.View):
         self.no += 1
         await interaction.response.edit_message(content=self.text(), view=self)
 
+    async def on_timeout(self):
+        for button in self.children:
+            button.disabled = True
+        await self.message.edit(content=f"{self.text()}\nГолосування завершено", view=self)
+
 
 @bot.event
 async def on_ready():
@@ -56,7 +62,7 @@ async def poll(
     question: str = nextcord.SlashOption(description="Питання", max_length=300),
 ):
     view = PollView(question)
-    await interaction.response.send_message(view.text(), view=view)
+    view.message = await interaction.response.send_message(view.text(), view=view)
 
 
 bot.run(TOKEN)
