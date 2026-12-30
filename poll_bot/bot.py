@@ -27,4 +27,13 @@ async def on_ready():
     print(f"Бот {bot.user} онлайн!")
 
 
+@bot.slash_command(description="Створити голосування", guild_ids=[GUILD_ID])
+async def poll(
+    interaction: nextcord.Interaction,
+    question: str = nextcord.SlashOption(description="Питання", max_length=300),
+):
+    view = PollView(question)
+    await interaction.response.send_message(view.text(), view=view)
+
+
 bot.run(TOKEN)
