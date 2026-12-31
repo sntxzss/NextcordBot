@@ -29,6 +29,12 @@ class FeedbackModal(nextcord.ui.Modal):
             await interaction.response.send_message(
                 "Оцінка має бути числом від 1 до 5", ephemeral=True)
             return
+        embed = nextcord.Embed(title=self.topic.value, description=self.text.value)
+        embed.add_field(name="Оцінка", value="⭐" * int(rating))
+        embed.set_footer(
+            text=interaction.user.display_name, icon_url=interaction.user.display_avatar.url)
+        channel = interaction.client.get_channel(FEEDBACK_CHANNEL_ID)
+        await channel.send(embed=embed)
         await interaction.response.send_message("Дякуємо!", ephemeral=True)
 
 @bot.event
