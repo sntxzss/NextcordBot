@@ -34,6 +34,10 @@ class FeedbackModal(nextcord.ui.Modal):
         embed.set_footer(
             text=interaction.user.display_name, icon_url=interaction.user.display_avatar.url)
         channel = interaction.client.get_channel(FEEDBACK_CHANNEL_ID)
+        if channel is None:
+            await interaction.response.send_message(
+                "Канал відгуків не налаштовано", ephemeral=True)
+            return
         await channel.send(embed=embed)
         await interaction.response.send_message("Дякуємо!", ephemeral=True)
 
