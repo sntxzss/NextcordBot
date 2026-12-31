@@ -1,0 +1,34 @@
+import os
+
+import nextcord
+from dotenv import load_dotenv
+from nextcord.ext import commands
+
+load_dotenv()
+TOKEN = os.getenv("DISCORD_TOKEN")
+GUILD_ID = int(os.getenv("GUILD_ID"))
+FEEDBACK_CHANNEL_ID = int(os.getenv("FEEDBACK_CHANNEL_ID") or 0)
+
+bot = commands.Bot()
+
+
+class FeedbackModal(nextcord.ui.Modal):
+    def __init__(self):
+        super().__init__("Зворотний зв'язок")
+        self.topic = nextcord.ui.TextInput(label="Тема", max_length=50)
+        self.add_item(self.topic)
+
+    async def callback(self, interaction: nextcord.Interaction):
+        await interaction.response.send_message("Дякуємо!", ephemeral=True)
+
+@bot.event
+async def on_ready():
+    print(f"Бот {bot.user} онлайн!")
+
+
+@bot.slash_command(description="Залишити відгук", guild_ids=[GUILD_ID])
+async def feedback(interaction: nextcord.Interaction):
+    await interaction.response.send_modal(FeedbackModal())
+
+
+bot.run(TOKEN)
