@@ -24,6 +24,11 @@ class FeedbackModal(nextcord.ui.Modal):
         self.add_item(self.text)
 
     async def callback(self, interaction: nextcord.Interaction):
+        rating = self.rating.value.strip()
+        if not (rating.isdigit() and 1 <= int(rating) <= 5):
+            await interaction.response.send_message(
+                "Оцінка має бути числом від 1 до 5", ephemeral=True)
+            return
         await interaction.response.send_message("Дякуємо!", ephemeral=True)
 
 @bot.event
