@@ -17,6 +17,11 @@ class FeedbackModal(nextcord.ui.Modal):
         super().__init__("Зворотний зв'язок")
         self.topic = nextcord.ui.TextInput(label="Тема", max_length=50)
         self.add_item(self.topic)
+        self.rating = nextcord.ui.TextInput(label="Оцінка 1–5", max_length=1)
+        self.add_item(self.rating)
+        self.text = nextcord.ui.TextInput(
+            label="Відгук", style=nextcord.TextInputStyle.paragraph, min_length=10)
+        self.add_item(self.text)
 
     async def callback(self, interaction: nextcord.Interaction):
         await interaction.response.send_message("Дякуємо!", ephemeral=True)
