@@ -3,7 +3,7 @@ import time
 
 import nextcord
 from dotenv import load_dotenv
-from nextcord.ext import commands
+from nextcord.ext import commands, tasks
 
 from storage import load_reminders, save_reminders
 
@@ -14,9 +14,30 @@ GUILD_ID = int(os.getenv("GUILD_ID"))
 bot = commands.Bot()
 
 
+@tasks.loop(seconds=30)
+async def check_reminders():
+    now = time.time()
+    reminders = load_reminders()
+    ready = [r for r in reminders if r["due"] <= now]
+    rest = [r for r in reminders if r["due"] > now]
+    save_reminders(rest)  # спершу зберігаємо, щоб не загубити нові /remind під час надсилання
+    for r in ready:
+        channel = bot.get_channel(r["channel_id"])
+        if channel is None:
+            print(f"Канал {r['channel_id']} недоступний, нагадування пропущено: {r['text']}")
+            continue
+        await channel.send(f"<@{r['user_id']}>, нагадування: {r['text']}")
+
+
+@check_reminders.before_loop
+async def before_check_reminders():
+    await bot.wait_until_ready()
+
 @bot.event
 async def on_ready():
     print(f"Бот {bot.user} онлайн!")
+    if not check_reminders.is_running():
+        check_reminders.start()
 
 @bot.slash_command(description="Нагадати через кілька хвилин", guild_ids=[GUILD_ID])
 async def remind(
