@@ -1,3 +1,4 @@
+import math
 import os
 import time
 
@@ -54,6 +55,18 @@ async def remind(
     })
     save_reminders(reminders)
     await interaction.response.send_message(f"Нагадаю через {minutes} хв", ephemeral=True)
+
+@bot.slash_command(description="Мої нагадування", guild_ids=[GUILD_ID])
+async def reminders(interaction: nextcord.Interaction):
+    now = time.time()
+    mine = sorted(
+        (r for r in load_reminders() if r["user_id"] == interaction.user.id),
+        key=lambda r: r["due"])
+    if not mine:
+        await interaction.response.send_message("У тебе немає нагадувань", ephemeral=True)
+        return
+    lines = [f"• через {max(1, math.ceil((r['due'] - now) / 60))} хв: {r['text']}" for r in mine]
+    await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
 
 bot.run(TOKEN)
